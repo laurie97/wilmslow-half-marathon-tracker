@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 58">
+  <!-- Ralph in his sleigh, pulled by three galloping reindeer (Rudolph at the front). -->
+  <defs>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#ff5a4f" stop-opacity="0.9" />
+      <stop offset="1" stop-color="#ff5a4f" stop-opacity="0" />
+    </radialGradient>
+    <g id="deer">
+      <!-- far legs -->
+      <g>
+        <path d="M6 2 L12 7.5 L15.5 7" fill="none" stroke="#6e4329" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <animateTransform attributeName="transform" type="rotate" values="-14 6 2;20 6 2;-14 6 2" dur="0.6s" begin="-0.3s" repeatCount="indefinite" />
+      </g>
+      <g>
+        <path d="M-7 2 L-13.5 6 L-17.5 5" fill="none" stroke="#6e4329" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <animateTransform attributeName="transform" type="rotate" values="14 -7 2;-18 -7 2;14 -7 2" dur="0.6s" begin="-0.3s" repeatCount="indefinite" />
+      </g>
+      <!-- body -->
+      <ellipse cx="0" cy="0" rx="11" ry="5.4" transform="rotate(-6)" fill="#9a6644" />
+      <ellipse cx="1" cy="2.6" rx="7.5" ry="2.3" fill="#d9bf9f" />
+      <circle cx="-10.6" cy="-2.2" r="1.9" fill="#f3e6d2" />
+      <!-- harness and bell -->
+      <path d="M5.8 -4.6 L7.4 4.8" stroke="#c8243a" stroke-width="1.8" stroke-linecap="round" />
+      <circle cx="7.6" cy="5.6" r="1.2" fill="#f2c94c" />
+      <!-- neck and head -->
+      <path d="M5 -3 L11.5 -11 L16.2 -9.4 L10.2 -0.6 Z" fill="#9a6644" />
+      <ellipse cx="15" cy="-11.6" rx="4.3" ry="3.1" transform="rotate(14 15 -11.6)" fill="#9a6644" />
+      <ellipse cx="18.6" cy="-10.2" rx="2.5" ry="1.9" fill="#b98560" />
+      <ellipse cx="12.2" cy="-13.8" rx="2.2" ry="1" transform="rotate(-32 12.2 -13.8)" fill="#7a4b30" />
+      <circle cx="15.6" cy="-12.6" r="0.7" fill="#1d1a19" />
+      <!-- antlers -->
+      <path d="M13.4 -14.6 L11.2 -19.8 L8.2 -22 M11.2 -19.8 L12.4 -23.6 M11.9 -17.4 L9.2 -17.8 M15.4 -14.9 L15.4 -20.6 L13.6 -23.8 M15.4 -20.6 L18 -23" fill="none" stroke="#ead6b4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+      <!-- near legs -->
+      <g>
+        <path d="M7.5 2.5 L13.5 8 L17 7.5" fill="none" stroke="#86573a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <animateTransform attributeName="transform" type="rotate" values="-16 7.5 2.5;20 7.5 2.5;-16 7.5 2.5" dur="0.6s" repeatCount="indefinite" />
+      </g>
+      <g>
+        <path d="M-6 3 L-12.5 7 L-16.5 6.2" fill="none" stroke="#86573a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <animateTransform attributeName="transform" type="rotate" values="16 -6 3;-18 -6 3;16 -6 3" dur="0.6s" repeatCount="indefinite" />
+      </g>
+    </g>
+  </defs>
+
+  <!-- reins -->
+  <path d="M52 34 Q66 40 78 33 Q96 26 116 31 Q136 36 156 29" fill="none" stroke="#f2c94c" stroke-width="0.9" opacity="0.9" />
+
+  <!-- reindeer, each bobbing a little out of step -->
+  <g transform="translate(80 33)">
+    <g>
+      <use href="#deer" />
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -1.6;0 0" dur="0.6s" repeatCount="indefinite" />
+    </g>
+  </g>
+  <g transform="translate(119 30)">
+    <g>
+      <use href="#deer" />
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -1.6;0 0" dur="0.6s" begin="-0.2s" repeatCount="indefinite" />
+    </g>
+  </g>
+  <g transform="translate(158 27)">
+    <g>
+      <use href="#deer" />
+      <!-- Rudolph's nose -->
+      <circle cx="21" cy="-10.4" r="5.5" fill="url(#glow)">
+        <animate attributeName="opacity" values="0.5;1;0.5" dur="1.2s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="20.9" cy="-10.4" r="1.6" fill="#ff3b30" />
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -1.6;0 0" dur="0.6s" begin="-0.4s" repeatCount="indefinite" />
+    </g>
+  </g>
+
+  <!-- sleigh -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -1;0 0" dur="1.2s" repeatCount="indefinite" />
+    <!-- sack of presents -->
+    <ellipse cx="15" cy="27" rx="9" ry="8" fill="#8a5a2e" />
+    <rect x="8" y="14" width="8" height="8" rx="1" fill="#2f8f5b" />
+    <path d="M12 14 V22 M8 18 H16" stroke="#f2c94c" stroke-width="1.2" />
+    <rect x="15" y="11" width="7" height="10" rx="1" fill="#f2c94c" />
+    <path d="M18.5 11 V21" stroke="#c8243a" stroke-width="1.2" />
+    <!-- Ralph -->
+    <circle cx="29.8" cy="18.2" r="2.4" fill="#5d5753" />
+    <circle cx="38.2" cy="18.2" r="2.4" fill="#5d5753" />
+    <circle cx="34" cy="24" r="6.2" fill="#7a7470" />
+    <ellipse cx="34" cy="23.6" rx="5.4" ry="2.2" fill="#3e3835" />
+    <circle cx="32" cy="23.4" r="0.8" fill="#fff" />
+    <circle cx="36.2" cy="23.4" r="0.8" fill="#fff" />
+    <ellipse cx="34" cy="27" rx="2.8" ry="2" fill="#ece5df" />
+    <circle cx="34" cy="26.2" r="0.9" fill="#3a2420" />
+    <path d="M28.4 19.4 C28.8 14 33 11.4 37 12.6 C39.4 13.4 40.2 16.4 39.8 19 Z" fill="#d42a3c" />
+    <path d="M31 15 C27.6 12.6 24.6 12.4 22 13.8 C25 11 29.4 10.6 33 12.6 Z" fill="#d42a3c" />
+    <circle cx="22" cy="14" r="2" fill="#f7f4ef" />
+    <rect x="27.8" y="18" width="12.6" height="2.8" rx="1.4" fill="#f7f4ef" />
+    <!-- arm holding the reins -->
+    <path d="M38 30 L47 33" stroke="#7a7470" stroke-width="2.4" stroke-linecap="round" />
+    <!-- sleigh body -->
+    <path d="M4 20 C1 20 1 26 3 32 L7 44 C8 47 10 48 13 48 L44 48 C49 48 51 45 52 41 L54 32 L22 32 L14 22 C11 19 8 19 4 20 Z" fill="#c8243a" />
+    <path d="M6 36 C14 40 30 41 50 38" fill="none" stroke="#f2c94c" stroke-width="1.2" />
+    <path d="M4 20 C1 20 1 26 3 32 L7 44 C8 47 10 48 13 48 L44 48 C49 48 51 45 52 41 L54 32" fill="none" stroke="#f2c94c" stroke-width="1" />
+    <!-- runners -->
+    <path d="M14 48 V52 M42 48 V52" stroke="#f2c94c" stroke-width="1.4" />
+    <path d="M4 52 H50 C56 52 59 50 59.5 46 C59.8 43.5 57.5 42.6 56 44" fill="none" stroke="#f2c94c" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+</svg>

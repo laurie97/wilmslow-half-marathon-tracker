@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { DEFAULT_THEME, otherTheme, THEME_KEY, THEMES, type Theme } from "@/lib/theme";
+import { useFestive } from "./Festive";
 
 const FACES = {
   day: {
@@ -29,8 +30,31 @@ function currentTheme(): Theme {
   return theme;
 }
 
+/** A little Santa hat for the toggle's raccoon faces. */
+function SantaHat() {
+  const hat = (
+    <g>
+      <path
+        d="M7.4 9.8C7.4 7.6 8.4 6.2 9.8 5.4C7.8 5.2 6.2 5.6 4.6 6.4C6 3 9.6 1.2 13.6 1.5C17 1.8 18.8 5 18.6 9.4Z"
+        fill="#d42a3c"
+      />
+      <circle cx="4.4" cy="6.6" r="1.9" fill="#f7f4ef" />
+      <rect
+        x="6"
+        y="8"
+        width="14"
+        height="3.2"
+        rx="1.6"
+        transform="rotate(-6 13 9.6)"
+        fill="#f7f4ef"
+      />
+    </g>
+  );
+  return hat;
+}
+
 /** A small raccoon face with a sun (day) or crescent moon (night). */
-function RaccoonFace({ time }: { time: "day" | "night" }) {
+function RaccoonFace({ time, hat }: { time: "day" | "night"; hat: boolean }) {
   const c = FACES[time];
   const sky =
     time === "day" ? (
@@ -83,6 +107,7 @@ function RaccoonFace({ time }: { time: "day" | "night" }) {
       {/* snout and nose */}
       <ellipse cx="13" cy="20.2" rx="3.3" ry="2.4" fill={c.snout} />
       <ellipse cx="13" cy="19" rx="1.3" ry="0.85" fill="#2a1d1a" />
+      {hat && <SantaHat />}
     </svg>
   );
   return face;
@@ -91,6 +116,7 @@ function RaccoonFace({ time }: { time: "day" | "night" }) {
 /** Day/night switch: flips between the Bandit and Midnight themes. */
 export default function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
+  const festive = useFestive();
 
   useEffect(() => {
     setTheme(currentTheme());
@@ -119,10 +145,10 @@ export default function ThemeToggle() {
       title={label}
     >
       <span className={`theme-option theme-day${night ? "" : " active"}`}>
-        <RaccoonFace time="day" />
+        <RaccoonFace time="day" hat={festive} />
       </span>
       <span className={`theme-option theme-night${night ? " active" : ""}`}>
-        <RaccoonFace time="night" />
+        <RaccoonFace time="night" hat={festive} />
       </span>
     </button>
   );

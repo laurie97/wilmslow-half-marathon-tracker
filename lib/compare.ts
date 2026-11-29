@@ -4,7 +4,8 @@
 import { addDays } from "./dates";
 import { getStore } from "./db";
 import { isRunSession } from "./matching";
-import { computeWeeks, loadContext, today as todayDate } from "./progress";
+import { computeWeeks, loadContext } from "./progress";
+import { today as todayDate } from "./today";
 import {
   countRuns,
   countStrength,
