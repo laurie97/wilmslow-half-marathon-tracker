@@ -1,11 +1,12 @@
 // Shared layout and helpers for the progress page's line charts.
 
+// The top margin leaves a band above the plot for the plan's phase names.
 export const CHART = {
   width: 340,
-  height: 200,
+  height: 212,
   left: 34,
   right: 12,
-  top: 12,
+  top: 24,
   bottom: 24,
 };
 export const PLOT_W = CHART.width - CHART.left - CHART.right;

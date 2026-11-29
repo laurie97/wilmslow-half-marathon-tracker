@@ -84,6 +84,24 @@ describe("buildComparison", () => {
     expect(alex.plannedTotalKm).toBe(jordan.plannedTotalKm);
   });
 
+  it("marks the viewer's plan phases, not anyone else's", () => {
+    const split = demoWeeks(4).map((w, i) =>
+      i < 2
+        ? { ...w, phase: "base", phaseName: "Base" }
+        : { ...w, phase: "build", phaseName: "Build" },
+    );
+    const loaded = [
+      { id: 1, order: 0, name: "Alex", weeks: demoWeeks(1) },
+      { id: 4, order: 1, name: "Jordan", weeks: split },
+    ];
+    const mine = buildComparison(loaded, 4, TODAY).sections;
+    expect(mine.map((s) => [s.name, s.start])).toEqual([
+      ["Base", split[0].weekCommencing],
+      ["Build", split[2].weekCommencing],
+    ]);
+    expect(buildComparison(loaded, 1, TODAY).sections).toEqual([]);
+  });
+
   it("reports strength sessions done out of the plan's", () => {
     const loaded = [
       { id: 1, order: 0, name: "Alex", weeks: demoWeeks(1, ["w00-wed-strength"]) },

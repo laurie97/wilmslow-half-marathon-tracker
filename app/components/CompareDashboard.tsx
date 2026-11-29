@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { CompareAthlete, CompareResponse } from "@/lib/compare";
 import { formatShortDate } from "@/lib/format";
+import { describeSections, sectionAt, type PlanSection } from "@/lib/phases";
 import { CHART, PLOT_H, indexAt, niceAxis, weekTicks, xAt } from "./chart";
 import ErrorCard, { type ApiError } from "./ErrorCard";
+import PhaseMarks from "./PhaseMarks";
 import PoweredByStrava from "./PoweredByStrava";
 
 const SERIES_SLOTS = 8; // distinct colours; anyone beyond shares a grey
@@ -117,6 +119,7 @@ export default function CompareDashboard() {
         <MultiLineChart
           dates={data.dates}
           today={data.today}
+          sections={data.sections}
           athletes={data.athletes}
           values={(a) => a.runsPct}
           format={(v) => `${Math.round(v)}%`}
@@ -137,6 +140,7 @@ export default function CompareDashboard() {
           <MultiLineChart
             dates={data.dates}
             today={data.today}
+            sections={data.sections}
             athletes={withStrength}
             values={(a) => a.strengthPct}
             format={(v) => `${Math.round(v)}%`}
@@ -157,6 +161,7 @@ export default function CompareDashboard() {
         <MultiLineChart
           dates={data.dates}
           today={data.today}
+          sections={data.sections}
           athletes={data.athletes}
           values={(a) => a.distanceKm}
           format={(v) => `${v.toFixed(1)} km`}
@@ -259,6 +264,7 @@ function CompareTable({
 interface ChartProps {
   dates: string[];
   today: string;
+  sections: PlanSection[]; // the viewer's plan phases, marked with dotted lines
   athletes: CompareAthlete[];
   values: (athlete: CompareAthlete) => (number | null)[];
   format: (value: number) => string;
@@ -311,7 +317,7 @@ function spreadLabels<T extends { y: number }>(labels: T[]): T[] {
 
 /** One line per athlete on a shared calendar, with a crosshair tooltip. */
 function MultiLineChart(props: ChartProps) {
-  const { dates, today, athletes, values, format } = props;
+  const { dates, today, sections, athletes, values, format } = props;
   const [hover, setHover] = useState<number | null>(null);
   const n = dates.length;
   const series = athletes.map((a) => ({ athlete: a, values: values(a) }));
@@ -356,6 +362,7 @@ function MultiLineChart(props: ChartProps) {
       : series
           .filter((s) => s.values[hover] !== null)
           .sort((a, b) => (b.values[hover] ?? 0) - (a.values[hover] ?? 0));
+  const hoveredPhase = hover !== null ? sectionAt(sections, dates[hover]) : null;
   const tipLeft = hover !== null ? (x(hover) / CHART.width) * 100 : 0;
 
   const chart = (
@@ -372,7 +379,7 @@ function MultiLineChart(props: ChartProps) {
         <svg
           viewBox={`0 0 ${CHART.width} ${CHART.height}`}
           role="img"
-          aria-label={props.label}
+          aria-label={`${props.label}.${describeSections(sections, formatShortDate)}`}
           onPointerMove={onMove}
           onPointerDown={onMove}
           onPointerLeave={() => setHover(null)}
@@ -421,6 +428,7 @@ function MultiLineChart(props: ChartProps) {
               {formatShortDate(t.date)}
             </text>
           ))}
+          <PhaseMarks sections={sections} dates={dates} x={x} />
           {todayIndex >= 0 && (
             <line
               x1={x(todayIndex)}
@@ -494,7 +502,10 @@ function MultiLineChart(props: ChartProps) {
               transform: `translateX(${tipLeft > 60 ? "-105%" : "5%"})`,
             }}
           >
-            <p className="tooltip-date">{formatShortDate(dates[hover])}</p>
+            <p className="tooltip-date">
+              {formatShortDate(dates[hover])}
+              {hoveredPhase && ` · ${hoveredPhase.name}`}
+            </p>
             {hoveredRows.map((s) => (
               <p key={s.athlete.key}>
                 <span
