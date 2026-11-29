@@ -14,8 +14,10 @@ import {
   type Prediction,
   type PredictionPoint,
 } from "@/lib/prediction";
+import { describeSections, sectionAt, type PlanSection } from "@/lib/phases";
 import { HALF_MARATHON_KM } from "@/lib/stats";
 import { CHART, PLOT_H, indexAt, weekTicks, xAt } from "./chart";
+import PhaseMarks from "./PhaseMarks";
 
 const MINUTE_STEPS = [1, 2, 5, 10, 15, 30, 60];
 
@@ -23,6 +25,7 @@ interface Props {
   current: Prediction | null; // today's prediction
   points: PredictionPoint[]; // one per day of the plan
   today: string;
+  sections: PlanSection[]; // the plan's main phases, marked on the chart
   goalS: number | null;
   goalLabel: string | null;
 }
@@ -32,6 +35,7 @@ export default function PredictionCard({
   current,
   points,
   today,
+  sections,
   goalS,
   goalLabel,
 }: Props) {
@@ -46,7 +50,14 @@ export default function PredictionCard({
           Run at least 3 km to get a prediction.
         </p>
       )}
-      {hasHistory && <PredictionChart points={points} today={today} goalS={goalS} />}
+      {hasHistory && (
+        <PredictionChart
+          points={points}
+          today={today}
+          sections={sections}
+          goalS={goalS}
+        />
+      )}
       <p className="muted small chart-note">
         An estimate, not a Strava figure: your fastest run of 3 km or more in the last 8
         weeks, scaled to {HALF_MARATHON_KM.toFixed(1)} km with Riegel’s formula, plus an
@@ -152,10 +163,12 @@ function linePath(
 function PredictionChart({
   points,
   today,
+  sections,
   goalS,
 }: {
   points: PredictionPoint[];
   today: string;
+  sections: PlanSection[];
   goalS: number | null;
 }) {
   const [hover, setHover] = useState<number | null>(null);
@@ -189,10 +202,13 @@ function PredictionChart({
     setHover(indexAt(event, n));
   };
   const hovered = hover !== null ? points[hover] : null;
+  const hoveredPhase = hovered ? sectionAt(sections, hovered.date) : null;
   const tipLeft = hover !== null ? (x(hover) / CHART.width) * 100 : 0;
-  const label = last
-    ? `Predicted half marathon time over the plan, now ${formatRaceTime(last.timeS)}${goalS !== null ? ` against a goal of ${formatRaceTime(goalS)}` : ""}.`
-    : "Predicted half marathon time over the plan.";
+  const label = `${
+    last
+      ? `Predicted half marathon time over the plan, now ${formatRaceTime(last.timeS)}${goalS !== null ? ` against a goal of ${formatRaceTime(goalS)}` : ""}.`
+      : "Predicted half marathon time over the plan."
+  }${describeSections(sections, formatShortDate)}`;
 
   const chart = (
     <div className="chart prediction-chart">
@@ -242,6 +258,7 @@ function PredictionChart({
               {formatShortDate(t.date)}
             </text>
           ))}
+          <PhaseMarks sections={sections} dates={points.map((p) => p.date)} x={x} />
           {todayIndex >= 0 && (
             <g>
               <line
@@ -312,7 +329,10 @@ function PredictionChart({
               transform: `translateX(${tipLeft > 60 ? "-105%" : "5%"})`,
             }}
           >
-            <p className="tooltip-date">{formatShortDate(hovered.date)}</p>
+            <p className="tooltip-date">
+              {formatShortDate(hovered.date)}
+              {hoveredPhase && ` · ${hoveredPhase.name}`}
+            </p>
             {hovered.prediction ? (
               <>
                 <p>

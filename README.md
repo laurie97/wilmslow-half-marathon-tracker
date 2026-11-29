@@ -29,6 +29,12 @@ matched to planned sessions automatically.
   cumulative distance run against the plan, and the fastest
   intervals, fastest tempo and longest run so far, plus a row of medals counting
   how many half marathons' worth you've run.
+- **Plan phases on the charts.** The distance, race prediction and compare charts are
+  split into the plan's main phases (e.g. Base, Build and Race-specific) by dotted
+  lines, with each phase's name above the chart and in the tooltip (`lib/phases.ts`).
+  A phase of 3 weeks or more gets its own section; shorter ones (Christmas, a deload
+  week, the taper) join the section before them. The compare page uses your plan's
+  phases.
 - **Race prediction.** On the progress page, below runs done and distance: the half marathon time you'd
   run if you raced today, how far it is from your goal, and a chart of how the
   prediction has moved over the plan. It updates as you add runs (see below).

@@ -3,6 +3,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { formatKm, formatPace, formatShortDate, stravaUrl } from "@/lib/format";
+import {
+  describeSections,
+  planSections,
+  sectionAt,
+  type PlanSection,
+} from "@/lib/phases";
 import { parseRaceTime, predictHalf, predictionSeries } from "@/lib/prediction";
 import type { ProgressResponse } from "@/lib/progress";
 import { ralphSays } from "@/lib/ralph";
@@ -16,6 +22,7 @@ import {
 import { CHART, PLOT_H, indexAt, niceStep, weekTicks, xAt } from "./chart";
 import ErrorCard, { type ApiError } from "./ErrorCard";
 import { useFestive } from "./Festive";
+import PhaseMarks from "./PhaseMarks";
 import PoweredByStrava from "./PoweredByStrava";
 import PredictionCard from "./PredictionCard";
 import RaccoonLogo from "./RaccoonLogo";
@@ -92,6 +99,7 @@ export default function ProgressDashboard() {
     data.weeks[data.weeks.length - 1].weekEnding,
     data.today,
   );
+  const sections = planSections(data.weeks);
   const page = (
     <main className="page">
       {header}
@@ -122,13 +130,14 @@ export default function ProgressDashboard() {
           expected={stats.expectedToDateKm}
           total={stats.plannedTotalKm}
         />
-        <DistanceChart points={stats.distance} today={data.today} />
+        <DistanceChart points={stats.distance} today={data.today} sections={sections} />
       </section>
 
       <PredictionCard
         current={predictHalf(allRuns, data.today)}
         points={predictions}
         today={data.today}
+        sections={sections}
         goalS={parseRaceTime(data.plan.goalTime)}
         goalLabel={data.plan.goalTime}
       />
@@ -277,7 +286,15 @@ function DistanceSummary(props: { actual: number; expected: number; total: numbe
 }
 
 /** Cumulative km run against cumulative km planned, one point per day. */
-function DistanceChart({ points, today }: { points: DistancePoint[]; today: string }) {
+function DistanceChart({
+  points,
+  today,
+  sections,
+}: {
+  points: DistancePoint[];
+  today: string;
+  sections: PlanSection[];
+}) {
   const [hover, setHover] = useState<number | null>(null);
   const n = points.length;
   const maxKm = Math.max(
@@ -319,6 +336,7 @@ function DistanceChart({ points, today }: { points: DistancePoint[]; today: stri
     setHover(indexAt(event, n));
   };
   const hovered = hover !== null ? points[hover] : null;
+  const hoveredPhase = hovered ? sectionAt(sections, hovered.date) : null;
   const tipLeft = hover !== null ? (x(hover) / CHART.width) * 100 : 0;
 
   const chart = (
@@ -337,7 +355,7 @@ function DistanceChart({ points, today }: { points: DistancePoint[]; today: stri
         <svg
           viewBox={`0 0 ${CHART.width} ${CHART.height}`}
           role="img"
-          aria-label="Cumulative distance run compared with the plan"
+          aria-label={`Cumulative distance run compared with the plan.${describeSections(sections, formatShortDate)}`}
           onPointerMove={onMove}
           onPointerDown={onMove}
           onPointerLeave={() => setHover(null)}
@@ -372,6 +390,7 @@ function DistanceChart({ points, today }: { points: DistancePoint[]; today: stri
               {formatShortDate(t.date)}
             </text>
           ))}
+          <PhaseMarks sections={sections} dates={points.map((p) => p.date)} x={x} />
           {todayIndex >= 0 && (
             <g>
               <line
@@ -436,7 +455,10 @@ function DistanceChart({ points, today }: { points: DistancePoint[]; today: stri
               transform: `translateX(${tipLeft > 60 ? "-105%" : "5%"})`,
             }}
           >
-            <p className="tooltip-date">{formatShortDate(hovered.date)}</p>
+            <p className="tooltip-date">
+              {formatShortDate(hovered.date)}
+              {hoveredPhase && ` · ${hoveredPhase.name}`}
+            </p>
             {hovered.actualKm !== null && (
               <p>
                 <span className="line-key line-actual" />

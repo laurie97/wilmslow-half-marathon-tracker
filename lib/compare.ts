@@ -4,6 +4,7 @@
 import { addDays } from "./dates";
 import { getStore } from "./db";
 import { isRunSession } from "./matching";
+import { planSections, type PlanSection } from "./phases";
 import { computeWeeks, loadContext } from "./progress";
 import { today as todayDate } from "./today";
 import {
@@ -45,6 +46,7 @@ export interface CompareAthlete {
 export interface CompareResponse {
   today: string;
   dates: string[]; // every day from the earliest plan start to the latest plan end
+  sections: PlanSection[]; // the viewer's plan phases, for the charts' dotted lines
   athletes: CompareAthlete[];
   unavailable: string[]; // names of athletes whose Strava data couldn't be loaded
 }
@@ -166,7 +168,9 @@ export function buildComparison(
     };
     return athlete;
   });
-  const response: CompareResponse = { today, dates, athletes, unavailable };
+  const viewer = loaded.find((a) => a.id === viewerId);
+  const sections = planSections(viewer?.weeks ?? []);
+  const response: CompareResponse = { today, dates, sections, athletes, unavailable };
   return response;
 }
 
