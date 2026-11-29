@@ -2,6 +2,7 @@
 //
 // Each mood has several lines. Ralph moves on to the next one every time a
 // session (run or strength) is done, so he doesn't repeat himself all week.
+// At Christmas (see lib/festive.ts) he has a festive set of lines.
 
 import type { RunCounts, SessionCounts } from "./stats";
 
@@ -60,6 +61,41 @@ export const BEHIND_LINES: Line[] = [
     `${ran} of ${due} runs done. The start line is getting closer whether you run or not.`,
 ];
 
+// Christmas lines, used from 1 to 27 December.
+
+export const FESTIVE_FIRST_RUN_LINES: string[] = [
+  "Santa hat on, tail fluffed. Ralph is ready for your first run!",
+];
+
+export const FESTIVE_IMPRESSED_LINES: Line[] = [
+  (ran, due) =>
+    `${ran} of ${due} runs done. Ralph has put you on the nice list. In pen.`,
+  (ran, due) => `${ran} of ${due}. At this rate you'll be lapping the reindeer.`,
+  (ran, due) =>
+    `${ran} of ${due} runs done. Ralph has earned a mince pie just watching you.`,
+  (ran, due) =>
+    `${ran} of ${due}. Rudolph asked for your training plan. Ralph said no.`,
+];
+
+export const FESTIVE_ON_TRACK_LINES: Line[] = [
+  (ran, due) =>
+    `${ran} of ${due} runs done. Nice list, probably. Ralph is checking it twice.`,
+  (ran, due) => `${ran} of ${due}. Keep it up and you can have a second mince pie.`,
+  (ran, due) =>
+    `${ran} of ${due} runs done. On track. Don't let the selection box derail you.`,
+  (ran, due) => `${ran} of ${due}. Ralph's Santa hat is staying on. For now.`,
+];
+
+export const FESTIVE_BEHIND_LINES: Line[] = [
+  (ran, due) =>
+    `${ran} of ${due} runs done. Ralph has moved you to the naughty list, pending a run.`,
+  (ran, due) =>
+    `${ran} of ${due}. The reindeer have run further than you this month, and they mostly fly.`,
+  (ran, due) =>
+    `${ran} of ${due} runs done. Run off the pigs in blankets now, or carry them round Wilmslow.`,
+  (ran, due) => `${ran} of ${due}. All Ralph wants for Christmas is your next run.`,
+];
+
 /** The line at `turn`, wrapping round to the start of the list. */
 function cycle<T>(lines: T[], turn: number): T {
   const line = lines[((turn % lines.length) + lines.length) % lines.length];
@@ -69,8 +105,13 @@ function cycle<T>(lines: T[], turn: number): T {
 /**
  * A short line from Ralph, based on runs done so far. `strength` (if given)
  * counts towards which line he picks, so he changes after every session.
+ * With `festive`, he uses his Christmas lines.
  */
-export function ralphSays(runs: RunCounts, strength?: SessionCounts): string {
+export function ralphSays(
+  runs: RunCounts,
+  strength?: SessionCounts,
+  festive = false,
+): string {
   const ran = runs.done + runs.partial;
   const turn = ran + (strength ? strength.done + strength.partial : 0);
   const share = runs.due > 0 ? ran / runs.due : 0;
@@ -78,13 +119,16 @@ export function ralphSays(runs: RunCounts, strength?: SessionCounts): string {
   if (runs.total > 0 && ran >= runs.total) {
     message = cycle(ALL_DONE_LINES, turn);
   } else if (runs.due === 0) {
-    message = cycle(FIRST_RUN_LINES, turn);
+    message = cycle(festive ? FESTIVE_FIRST_RUN_LINES : FIRST_RUN_LINES, turn);
   } else if (share >= 0.9) {
-    message = cycle(IMPRESSED_LINES, turn)(ran, runs.due);
+    const lines = festive ? FESTIVE_IMPRESSED_LINES : IMPRESSED_LINES;
+    message = cycle(lines, turn)(ran, runs.due);
   } else if (share >= 0.7) {
-    message = cycle(ON_TRACK_LINES, turn)(ran, runs.due);
+    const lines = festive ? FESTIVE_ON_TRACK_LINES : ON_TRACK_LINES;
+    message = cycle(lines, turn)(ran, runs.due);
   } else {
-    message = cycle(BEHIND_LINES, turn)(ran, runs.due);
+    const lines = festive ? FESTIVE_BEHIND_LINES : BEHIND_LINES;
+    message = cycle(lines, turn)(ran, runs.due);
   }
   return message;
 }

@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { daysBetween } from "@/lib/dates";
+import { festiveGreeting } from "@/lib/festive";
 import type { ProgressResponse } from "@/lib/progress";
 import type { SessionResult, WeekResult } from "@/lib/types";
 import ErrorCard, { type ApiError } from "./ErrorCard";
+import { useFestive } from "./Festive";
 import PlanMenu from "./PlanMenu";
 import PoweredByStrava from "./PoweredByStrava";
 import RaccoonLogo from "./RaccoonLogo";
@@ -47,6 +49,7 @@ export default function Tracker() {
     week: WeekResult;
   } | null>(null);
   const opened = useRef(false);
+  const festive = useFestive();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -109,6 +112,9 @@ export default function Tracker() {
                 {data.demo && <span className="demo-tag">demo</span>}
               </p>
               <h1>{plan?.raceName ?? "Wilmslow Half Marathon"}</h1>
+              {festive && (
+                <p className="festive-greeting">{festiveGreeting(data.today)}</p>
+              )}
             </div>
           </div>
           <div className="top-actions">

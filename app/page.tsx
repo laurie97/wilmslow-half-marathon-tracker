@@ -1,5 +1,6 @@
 import { currentAthleteId } from "@/lib/auth";
 import { isDemo } from "@/lib/config";
+import { festiveToday } from "@/lib/today";
 import SignIn from "./components/SignIn";
 import Tracker from "./components/Tracker";
 
@@ -15,6 +16,10 @@ export default async function Home({
   const params = await searchParams;
   const error = typeof params.error === "string" ? params.error : null;
   const page =
-    athleteId === null ? <SignIn error={error} demo={isDemo()} /> : <Tracker />;
+    athleteId === null ? (
+      <SignIn error={error} demo={isDemo()} festive={await festiveToday()} />
+    ) : (
+      <Tracker />
+    );
   return page;
 }

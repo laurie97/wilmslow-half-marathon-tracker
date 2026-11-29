@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   ALL_DONE_LINES,
   BEHIND_LINES,
+  FESTIVE_BEHIND_LINES,
+  FESTIVE_IMPRESSED_LINES,
+  FESTIVE_ON_TRACK_LINES,
   IMPRESSED_LINES,
   ON_TRACK_LINES,
   ralphSays,
@@ -57,5 +60,46 @@ describe("ralphSays", () => {
       seen.add(ralphSays({ total: 40, due: 10, done: 10, partial: 0 }, counts));
     }
     expect(seen.size).toBe(IMPRESSED_LINES.length);
+  });
+});
+
+describe("ralphSays at Christmas", () => {
+  it("uses his festive lines for each mood", () => {
+    const impressed = ralphSays(
+      { total: 40, due: 10, done: 9, partial: 0 },
+      undefined,
+      true,
+    );
+    expect(FESTIVE_IMPRESSED_LINES.map((line) => line(9, 10))).toContain(impressed);
+    const onTrack = ralphSays(
+      { total: 40, due: 10, done: 7, partial: 0 },
+      undefined,
+      true,
+    );
+    expect(FESTIVE_ON_TRACK_LINES.map((line) => line(7, 10))).toContain(onTrack);
+    const behind = ralphSays(
+      { total: 40, due: 10, done: 3, partial: 0 },
+      undefined,
+      true,
+    );
+    expect(FESTIVE_BEHIND_LINES.map((line) => line(3, 10))).toContain(behind);
+  });
+
+  it("still cheers you on before the first run", () => {
+    const message = ralphSays(
+      { total: 40, due: 0, done: 0, partial: 0 },
+      undefined,
+      true,
+    );
+    expect(message).toMatch(/Santa hat/);
+  });
+
+  it("keeps his usual lines the rest of the year", () => {
+    const message = ralphSays(
+      { total: 40, due: 10, done: 7, partial: 0 },
+      undefined,
+      false,
+    );
+    expect(ON_TRACK_LINES.map((line) => line(7, 10))).toContain(message);
   });
 });

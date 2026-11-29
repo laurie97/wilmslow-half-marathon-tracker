@@ -15,6 +15,7 @@ import {
 } from "@/lib/stats";
 import { CHART, PLOT_H, indexAt, niceStep, weekTicks, xAt } from "./chart";
 import ErrorCard, { type ApiError } from "./ErrorCard";
+import { useFestive } from "./Festive";
 import PoweredByStrava from "./PoweredByStrava";
 import PredictionCard from "./PredictionCard";
 import RaccoonLogo from "./RaccoonLogo";
@@ -24,6 +25,7 @@ export default function ProgressDashboard() {
   const [data, setData] = useState<ProgressResponse | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [loading, setLoading] = useState(true);
+  const festive = useFestive();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -97,7 +99,7 @@ export default function ProgressDashboard() {
 
       <section className="ralph-says" aria-label="Ralph says">
         <RaccoonLogo size={64} />
-        <p className="speech">{ralphSays(stats.runs, stats.strength)}</p>
+        <p className="speech">{ralphSays(stats.runs, stats.strength, festive)}</p>
       </section>
 
       <div className={stats.strength.total > 0 ? "dials dials-pair" : "dials"}>

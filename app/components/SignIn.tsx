@@ -14,9 +14,11 @@ const ERRORS: Record<string, string> = {
 export default function SignIn({
   error,
   demo,
+  festive = false,
 }: {
   error: string | null;
   demo: boolean;
+  festive?: boolean;
 }) {
   const message = error ? (ERRORS[error] ?? "Sign-in failed. Please try again.") : null;
   const page = (
@@ -24,7 +26,11 @@ export default function SignIn({
       <div className="signin-card">
         <figure className="signin-mascot">
           <RaccoonLogo size={112} />
-          <figcaption className="muted small">Ralph is warmed up and ready</figcaption>
+          <figcaption className="muted small">
+            {festive
+              ? "Ralph is wrapped up warm and ready"
+              : "Ralph is warmed up and ready"}
+          </figcaption>
         </figure>
         <p className="eyebrow">Training tracker</p>
         <h1>Wilmslow Half Marathon</h1>

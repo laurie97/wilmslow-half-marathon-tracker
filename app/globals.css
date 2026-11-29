@@ -1782,3 +1782,407 @@ h1,
   border-color: var(--done);
   color: var(--done-ink);
 }
+
+/* Christmas --------------------------------------------------------------
+   From 1 to 27 December the layout sets <html data-festive> (lib/festive.ts).
+   Ralph wears a Santa hat, snow falls over the page, his reindeer sleigh
+   crosses a starry header under fairy lights, and reindeer graze in a snowy
+   meadow at the foot of the page. Status colours are left alone. */
+
+[data-festive] {
+  --snow: #ffffff;
+  --snow-shadow: transparent;
+  --festive-red: #d42a3c;
+  --festive-gold: #f2c94c;
+  --lights: url("/festive/lights.svg") 0 0 / 96px 20px repeat-x;
+  --scene-height: clamp(170px, 14vw, 230px);
+}
+
+[data-festive][data-theme="midnight"] {
+  /* A clear night: navy sky with stars and a pine-green glow. */
+  --hero-bg:
+    url("/festive/snowcap.svg") 0 0 / 160px 16px repeat-x,
+    url("/festive/stars.svg") 0 0 / 220px 120px repeat,
+    radial-gradient(circle at 88% 14%, rgba(255, 233, 180, 0.2), transparent 36%),
+    radial-gradient(ellipse at 8% 118%, rgba(63, 209, 127, 0.2), transparent 55%),
+    linear-gradient(165deg, #1f2e4c, #141d31 55%, #10251d);
+  --hero-muted: #aab6c9;
+  --hero-tile: rgba(220, 232, 255, 0.08);
+  --scene-hill-far: #212b3a;
+  --scene-hill: #2f3c50;
+  --scene-snow: #c4d0e0;
+  --scene-snow-edge: #e3ebf5;
+  --scene-snow-shade: #93a5bd;
+  --scene-snowman: #dfe7f1;
+  --scene-tree: #1c3b2f;
+  --scene-tree-far: #26364a;
+}
+
+[data-festive][data-theme="bandit"] {
+  /* Cranberry with a dusting of glitter; white snow gets a soft shadow so it
+     shows up on the light page. */
+  --hero-bg:
+    url("/festive/snowcap.svg") 0 0 / 160px 16px repeat-x,
+    url("/festive/stars.svg") 0 0 / 220px 120px repeat,
+    radial-gradient(circle at 88% 14%, rgba(255, 214, 170, 0.22), transparent 38%),
+    linear-gradient(160deg, #9c2333, #6c1522);
+  --hero-muted: #f1d0ca;
+  --hero-tile: rgba(255, 238, 232, 0.12);
+  --snow-shadow: rgba(60, 80, 110, 0.6);
+  --scene-hill-far: #dbe4ed;
+  --scene-hill: #e9eff6;
+  --scene-snow: #ffffff;
+  --scene-snow-edge: #ffffff;
+  --scene-snow-shade: #cfdbe7;
+  --scene-snowman: #ffffff;
+  --scene-tree: #2f6b4f;
+  --scene-tree-far: #b7c8d5;
+}
+
+/* Snow over everything except the session sheet. */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* Header: room for the sleigh above the title, fairy lights along the foot. */
+[data-festive] .top {
+  padding-top: 40px;
+  padding-bottom: 32px;
+}
+
+[data-festive] .top > * {
+  position: relative;
+  z-index: 1;
+}
+
+[data-festive] .top::after {
+  height: 20px;
+  background: var(--lights);
+}
+
+/* Ralph's sleigh crosses the sky every half minute or so. The layer spans
+   the header with the sleigh at its right-hand end, so moving it by -100%
+   parks the sleigh just off the left edge. */
+[data-festive] .top::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 0;
+  width: 100%;
+  height: 30px;
+  background: url("/festive/sleigh.svg") right center / auto 100% no-repeat;
+  pointer-events: none;
+  transform: translate(-100%, 6px);
+  animation: sleigh-flight 28s linear 1.5s infinite;
+}
+
+@keyframes sleigh-flight {
+  0% {
+    transform: translate(-100%, 8px);
+  }
+  45% {
+    transform: translate(110px, -3px);
+  }
+  100% {
+    transform: translate(110px, -3px);
+  }
+}
+
+/* "12 sleeps to Christmas", under the title. */
+.festive-greeting {
+  margin-top: 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--festive-gold);
+}
+
+.festive-greeting::before {
+  content: "\2726  ";
+}
+
+/* Sign-in: fairy lights along the top, and the meadow in view below. */
+[data-festive] .signin-card::before {
+  height: 20px;
+  background: var(--lights);
+}
+
+[data-festive] .signin {
+  min-height: calc(100vh - var(--scene-height) + 12px);
+  min-height: calc(100svh - var(--scene-height) + 12px);
+}
+
+/* The meadow ------------------------------------------------------------- */
+
+.winter-scene {
+  height: var(--scene-height);
+  margin-top: -12px;
+  overflow: hidden;
+}
+
+.winter-scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.winter-scene .hill-far {
+  fill: var(--scene-hill-far);
+}
+
+.winter-scene .hill {
+  fill: var(--scene-hill);
+}
+
+.winter-scene .snow {
+  fill: var(--scene-snow);
+}
+
+.winter-scene .snow-edge {
+  fill: none;
+  stroke: var(--scene-snow-edge);
+  stroke-width: 2;
+}
+
+.winter-scene .tree {
+  fill: var(--scene-tree);
+}
+
+.winter-scene .tree-far {
+  fill: var(--scene-tree-far);
+}
+
+.winter-scene .tree-snow {
+  fill: var(--scene-snow-edge);
+}
+
+.winter-scene .tree-trunk {
+  fill: #6b4a33;
+}
+
+.winter-scene .tinsel {
+  fill: none;
+  stroke: var(--festive-gold);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 5;
+}
+
+.winter-scene .bauble-red {
+  fill: #e0394b;
+}
+
+.winter-scene .bauble-gold {
+  fill: var(--festive-gold);
+}
+
+.winter-scene .bauble-blue {
+  fill: #4fb3ff;
+}
+
+.winter-scene .tree-star {
+  fill: #ffd34d;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-twinkle 2.6s ease-in-out infinite;
+}
+
+.winter-scene .deer-body {
+  fill: #9a6644;
+}
+
+.winter-scene .deer-belly,
+.winter-scene .deer-light {
+  fill: #ecdcc4;
+}
+
+.winter-scene .deer-muzzle {
+  fill: #b98560;
+}
+
+.winter-scene .deer-dark {
+  fill: #7a4b30;
+}
+
+.winter-scene .deer-leg,
+.winter-scene .deer-leg-far {
+  fill: none;
+  stroke: #86573a;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.winter-scene .deer-leg-far {
+  stroke: #6e4329;
+}
+
+.winter-scene .deer-hoof {
+  fill: #3a2a20;
+}
+
+.winter-scene .deer-antler {
+  fill: none;
+  stroke: #e6cfa8;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.winter-scene .deer-eye {
+  fill: #1d1a19;
+}
+
+.winter-scene .deer-nose {
+  fill: #2a1d1a;
+}
+
+.winter-scene .deer-collar {
+  fill: none;
+  stroke: var(--festive-red);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.winter-scene .deer-bell {
+  fill: var(--festive-gold);
+}
+
+.winter-scene .rudolph-nose {
+  fill: #ff3b30;
+}
+
+.winter-scene .rudolph-glow {
+  fill: url(#nose-glow);
+  animation: nose-glow 1.8s ease-in-out infinite;
+}
+
+.winter-scene .snowman {
+  fill: var(--scene-snowman);
+  stroke: var(--scene-snow-shade);
+  stroke-width: 1;
+}
+
+.winter-scene .snowman-arm {
+  fill: none;
+  stroke: #6b4a33;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.winter-scene .bib {
+  fill: #fff;
+  stroke: #c4c8ce;
+  stroke-width: 0.6;
+}
+
+.winter-scene .bib-number {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 7.5px;
+  font-weight: 700;
+  fill: #2f5d62;
+}
+
+.winter-scene .scarf {
+  fill: none;
+  stroke: var(--festive-red);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.winter-scene .coal {
+  fill: #2a2523;
+}
+
+.winter-scene .carrot {
+  fill: #ef8a2c;
+}
+
+.winter-scene .snowman-hat {
+  fill: #2f8f5b;
+}
+
+.winter-scene .snowman-hat-band,
+.winter-scene .snowman-bobble {
+  fill: #f7f4ef;
+}
+
+.winter-scene .post {
+  fill: #7a5236;
+}
+
+.winter-scene .sign {
+  fill: #a8744c;
+  stroke: #7a5236;
+  stroke-width: 1;
+}
+
+.winter-scene .sign-snow {
+  fill: none;
+  stroke: var(--scene-snow-edge);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.winter-scene .sign-text {
+  font-family: var(--font-display);
+  font-size: 7.4px;
+  font-weight: 700;
+  fill: #fff7ea;
+}
+
+.winter-scene .snow-sparkle circle {
+  fill: #fff;
+  animation: sparkle 2.2s ease-in-out infinite alternate;
+}
+
+.winter-scene .snow-sparkle circle:nth-child(2n) {
+  animation-delay: -1.1s;
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.82) rotate(12deg);
+    opacity: 0.75;
+  }
+}
+
+@keyframes nose-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes sparkle {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-festive] .top::before {
+    display: none;
+  }
+
+  .winter-scene .tree-star,
+  .winter-scene .rudolph-glow,
+  .winter-scene .snow-sparkle circle {
+    animation: none;
+  }
+}

@@ -1,7 +1,7 @@
 // Loads everything needed to show (or export) one athlete's progress.
 
-import { appTimezone, isDemo } from "./config";
-import { addDays, epochSeconds, todayIn } from "./dates";
+import { isDemo } from "./config";
+import { addDays, epochSeconds } from "./dates";
 import {
   getStore,
   type AthleteRecord,
@@ -13,6 +13,7 @@ import { isRunActivity, matchPlan, planStart } from "./matching";
 import { WINDOW_DAYS } from "./prediction";
 import { REP_SESSION_TYPES, summariseReps, type Lap } from "./reps";
 import { StravaError, fetchActivities, fetchLaps, validAccessToken } from "./strava";
+import { today } from "./today";
 import type {
   Activity,
   Exercise,
@@ -55,16 +56,6 @@ export interface AthleteContext {
 }
 
 export class UnknownAthleteError extends Error {}
-
-/** Today's date in the app time zone (or DEMO_TODAY in demo mode). */
-export async function today(): Promise<string> {
-  let date = todayIn(appTimezone());
-  if (isDemo()) {
-    const { demoToday } = await import("./demo");
-    date = demoToday();
-  }
-  return date;
-}
 
 /** Loads the athlete, plan and overrides. Throws if the athlete is unknown. */
 export async function loadContext(athleteId: number): Promise<AthleteContext> {

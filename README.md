@@ -38,8 +38,15 @@ matched to planned sessions automatically.
   to the whole plan's distance, with a dashed line at your plan's total. Only first names are shown. Other athletes' data is cached
   for 10 minutes to spare Strava's rate limit. Demo mode adds three demo friends.
 - **Ralph.** The app's mascot, a raccoon in a race bib
-  (`public/raccoon.svg`; his head is the favicon). He comments on your progress at the
-  top of the progress page (`lib/ralph.ts`).
+  (`public/raccoon.svg`; his head is the favicon, `public/icon.svg`). He comments on
+  your progress at the top of the progress page (`lib/ralph.ts`).
+- **Christmas theme.** From 1 to 27 December (`lib/festive.ts`) every Ralph wears a
+  Santa hat (favicon and day/night toggle included) and has festive lines, snow falls
+  over the page, the header becomes a starry sky with fairy lights and a snow-capped
+  edge, Ralph's reindeer sleigh flies across it, and reindeer (Rudolph included)
+  stand in a snowy meadow at the foot of each page with a snowman in a race bib. The
+  header counts the sleeps to Christmas. With reduced motion the snow is still and the
+  sleigh stays at home. Set `FESTIVE_THEME` to `on` or `off` to force it either way.
 - **Rep pace.** Interval and tempo sessions show the average pace of the reps, with
   each rep's pace, picked out from your Strava laps (`lib/reps.ts`, see below). The
   "Fastest intervals / tempo" records rank sessions by rep pace.
@@ -168,6 +175,7 @@ applies its Next.js runtime automatically, so there's no `netlify.toml`.
 | `SESSION_SECRET`       | Long random string for signing cookies, e.g. `openssl rand -hex 32`                                                                                                     |
 | `ALLOWED_ATHLETE_IDS`  | Comma-separated Strava athlete IDs (the number in your Strava profile URL)                                                                                              |
 | `APP_TIMEZONE`         | Default `Europe/London`; decides what "today" is                                                                                                                        |
+| `FESTIVE_THEME`        | Optional. `on` or `off` forces the Christmas theme; unset, it shows from 1 to 27 December                                                                               |
 | `STRAVA_API_BASE`      | Default `https://www.strava.com/api/v3`. Strava's new base URL `https://api-v3.strava.com` arrives on 4 Jan 2027                                                        |
 | `DATABASE_URL`         | Neon connection string. Not needed with Netlify DB, which sets `NETLIFY_DATABASE_URL` (also read)                                                                       |
 | `APP_URL`              | Your main site address, e.g. `https://wilmslow-half-tracker.netlify.app`. Needed on Netlify so Strava redirects back to it rather than a `main--` branch deploy address |
@@ -217,6 +225,8 @@ lib/plan.ts          Plan validation and export
 lib/stats.ts         Progress page figures (pure, unit-tested)
 lib/prediction.ts    Half marathon prediction (pure, unit-tested)
 lib/compare.ts       Compare page figures for every athlete
+lib/festive.ts       When the Christmas theme is on (pure, unit-tested)
+lib/today.ts         What day it is (app time zone, or DEMO_TODAY in demo mode)
 lib/strava.ts        Strava API client
 lib/db.ts            Neon Postgres store (and in-memory store for demo mode)
 lib/session.ts       Signed session cookie
