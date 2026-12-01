@@ -38,38 +38,32 @@ function session(title: string, type: string): PlanSession {
 }
 
 describe("sessionLine", () => {
-  it("keeps a pace that's already in the title and adds /km", () => {
-    const reps = summary([lap(1200, 278)], { targetLabel: "4:40" });
+  it("swaps the planned pace in the title for the achieved pace", () => {
+    const reps = summary([lap(1200, 270), lap(1200, 272)], { targetLabel: "4:40" });
     const line = sessionLine(session("4 x 1.2 km @ 4:40", "tempo"), reps);
-    expect(line).toBe("4 x 1.2 km @ 4:40/km");
+    expect(line).toBe("4 x 1.2 km @ 4:31/km");
   });
 
-  it("adds the target pace when the title has none", () => {
-    const reps = summary([lap(400, 246)], { targetLabel: "4:05-4:10" });
+  it("adds the achieved pace when the title has none", () => {
+    const reps = summary([lap(400, 240), lap(400, 250)], { targetLabel: "4:05-4:10" });
     const line = sessionLine(session("8 x 400 m", "intervals"), reps);
-    expect(line).toBe("8 x 400 m @ 4:05-4:10/km");
+    expect(line).toBe("8 x 400 m @ 4:05/km");
   });
 
-  it("falls back to the target pace when there's no label", () => {
-    const reps = summary([lap(800, 250)], { targetPaceSPerKm: 252 });
-    const line = sessionLine(session("5 x 800 m", "intervals"), reps);
-    expect(line).toBe("5 x 800 m @ 4:12/km");
-  });
-
-  it("doesn't add /km after a pace that isn't a clock", () => {
+  it("swaps a pace that isn't a clock", () => {
     const reps = summary([lap(1000, 270)]);
     const line = sessionLine(session("3 x 1 km @ HMP", "tempo"), reps);
-    expect(line).toBe("3 x 1 km @ HMP");
+    expect(line).toBe("3 x 1 km @ 4:30/km");
   });
 });
 
 describe("stravaText", () => {
-  it("gives the session and each rep's pace for a tempo run", () => {
-    const laps = [lap(1200, 278), lap(1200, 279), lap(1200, 280), lap(1200, 281)];
+  it("gives the session at the achieved pace and each rep's pace for a tempo run", () => {
+    const laps = [lap(1200, 274), lap(1200, 276), lap(1200, 278), lap(1200, 280)];
     const reps = summary(laps, { targetLabel: "4:40" });
     const text = stravaText(session("4 x 1.2 km @ 4:40", "tempo"), reps);
     expect(text).toBe(
-      ["4 x 1.2 km @ 4:40/km", "Reps: 4:38 · 4:39 · 4:40 · 4:41"].join("\n"),
+      ["4 x 1.2 km @ 4:37/km", "Reps: 4:34 · 4:36 · 4:38 · 4:40"].join("\n"),
     );
   });
 
@@ -77,8 +71,6 @@ describe("stravaText", () => {
     const laps = [lap(400, 245), lap(400, 248), lap(400, 250)];
     const reps = summary(laps, { plannedReps: 8, targetLabel: "4:05-4:10" });
     const text = stravaText(session("8 x 400 m", "intervals"), reps);
-    expect(text).toBe(
-      ["8 x 400 m @ 4:05-4:10/km", "Reps: 4:05 · 4:08 · 4:10"].join("\n"),
-    );
+    expect(text).toBe(["8 x 400 m @ 4:08/km", "Reps: 4:05 · 4:08 · 4:10"].join("\n"));
   });
 });
