@@ -895,6 +895,32 @@ a {
   box-shadow: var(--shadow);
 }
 
+/* Cumulative or per week, above the progress page's distance chart. */
+.view-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 2px 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.view-switch .segmented {
+  grid-template-columns: repeat(2, auto);
+  background: var(--surface-2);
+}
+
+.view-switch .segmented button {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.view-switch .segmented button.selected {
+  color: var(--text);
+}
+
 .choices {
   display: grid;
   gap: 6px;
@@ -1568,6 +1594,16 @@ a {
 
 .compare-dot {
   stroke: var(--card);
+  stroke-width: 2;
+}
+
+/* A week still under way on the per-week charts. */
+.compare-line.so-far {
+  stroke-dasharray: 3 4;
+}
+
+.so-far-dot {
+  fill: var(--card);
   stroke-width: 2;
 }
 

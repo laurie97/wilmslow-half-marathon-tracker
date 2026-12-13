@@ -31,8 +31,12 @@ matched to planned sessions automatically.
   how many half marathons' worth you've run.
 - **Sessions done by week.** On the progress page, between distance and race
   prediction: a line each for all sessions, runs and strength, showing the share of
-  each week's sessions due by today that were done (in full or partly), with the
-  overall figure and how many weeks had everything done.
+  sessions due by today that were done (in full or partly), with the overall figure
+  and how many weeks had everything done.
+- **Cumulative or per week.** A switch above the distance chart flips it and the
+  sessions chart between running totals (the default) and each week on its own. Per
+  week, distance shows km run against km planned each week, with this week so far
+  dashed.
 - **Plan phases on the charts.** The distance, sessions by week, race prediction and compare charts are
   split into the plan's main phases (e.g. Base, Build and Race-specific) by dotted
   lines, with each phase's name above the chart and in the tooltip (`lib/phases.ts`).
