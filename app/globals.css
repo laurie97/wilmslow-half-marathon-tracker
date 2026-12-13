@@ -1576,6 +1576,14 @@ a {
   fill: var(--text);
 }
 
+/* A ring of card colour so a label stays readable over the lines. */
+.chart .halo {
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

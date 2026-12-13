@@ -20,6 +20,7 @@ import {
   type SessionCounts,
 } from "@/lib/stats";
 import { CHART, PLOT_H, indexAt, niceStep, weekTicks, xAt } from "./chart";
+import CompletionCard from "./CompletionCard";
 import ErrorCard, { type ApiError } from "./ErrorCard";
 import { useFestive } from "./Festive";
 import PhaseMarks from "./PhaseMarks";
@@ -132,6 +133,13 @@ export default function ProgressDashboard() {
         />
         <DistanceChart points={stats.distance} today={data.today} sections={sections} />
       </section>
+
+      <CompletionCard
+        weeks={stats.weekly}
+        dates={stats.distance.map((p) => p.date)}
+        today={data.today}
+        sections={sections}
+      />
 
       <PredictionCard
         current={predictHalf(allRuns, data.today)}

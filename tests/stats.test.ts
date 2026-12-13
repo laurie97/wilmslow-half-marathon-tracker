@@ -7,7 +7,9 @@ import {
   fastestSession,
   halfMarathons,
   longestRun,
+  percentDone,
   seasonStats,
+  weeklyCompletion,
 } from "../lib/stats";
 import type { Activity, Plan, PlanSession } from "../lib/types";
 
@@ -119,6 +121,56 @@ describe("countStrength", () => {
 
   it("leaves strength out of the run counts", () => {
     expect(countRuns(weeks, TODAY).total).toBe(6);
+  });
+});
+
+describe("weeklyCompletion", () => {
+  const withStrength: Plan = structuredClone(plan);
+  withStrength.weeks[1].sessions.push(s("w2-strength", "2026-11-27", "strength"));
+  const ticked = matchPlan(
+    withStrength,
+    activities,
+    [{ sessionId: "w1-strength", status: "done", activityIds: null }],
+    TODAY,
+  );
+  const weekly = weeklyCompletion(ticked, TODAY);
+
+  it("has one entry per week of the plan", () => {
+    expect(weekly.map((w) => w.weekCommencing)).toEqual(["2026-11-16", "2026-11-23"]);
+    expect(weekly.every((w) => w.started)).toBe(true);
+  });
+
+  it("counts each week's runs and strength, and both together", () => {
+    expect(weekly[0].runs).toEqual({ total: 3, due: 3, done: 2, partial: 1 });
+    expect(weekly[0].strength).toEqual({ total: 1, due: 1, done: 1, partial: 0 });
+    expect(weekly[0].total).toEqual({ total: 4, due: 4, done: 3, partial: 1 });
+  });
+
+  it("only counts sessions due by today in the current week", () => {
+    expect(weekly[1].runs).toEqual({ total: 3, due: 1, done: 1, partial: 0 });
+    expect(weekly[1].strength).toEqual({ total: 1, due: 0, done: 0, partial: 0 });
+    expect(weekly[1].total).toEqual({ total: 4, due: 1, done: 1, partial: 0 });
+  });
+
+  it("marks weeks that haven't started", () => {
+    const early = weeklyCompletion(ticked, "2026-11-20");
+    expect(early.map((w) => w.started)).toEqual([true, false]);
+  });
+
+  it("adds up to the season's counts", () => {
+    const stats = seasonStats(ticked, TODAY);
+    const due = stats.weekly.reduce((acc, w) => acc + w.total.due, 0);
+    expect(due).toBe(stats.runs.due + stats.strength.due);
+  });
+});
+
+describe("percentDone", () => {
+  it("counts partly done sessions as done", () => {
+    expect(percentDone({ total: 5, due: 4, done: 2, partial: 1 })).toBe(75);
+  });
+
+  it("is null when nothing is due", () => {
+    expect(percentDone({ total: 2, due: 0, done: 0, partial: 0 })).toBeNull();
   });
 });
 
