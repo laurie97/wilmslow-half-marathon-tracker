@@ -18,8 +18,18 @@ import {
   type BestRun,
   type DistancePoint,
   type SessionCounts,
+  type WeekDistance,
 } from "@/lib/stats";
-import { CHART, PLOT_H, indexAt, niceStep, weekTicks, xAt } from "./chart";
+import {
+  CHART,
+  PLOT_H,
+  indexAt,
+  niceAxis,
+  niceStep,
+  weekTicks,
+  xAt,
+  type ChartView,
+} from "./chart";
 import CompletionCard from "./CompletionCard";
 import ErrorCard, { type ApiError } from "./ErrorCard";
 import { useFestive } from "./Festive";
@@ -27,12 +37,14 @@ import PhaseMarks from "./PhaseMarks";
 import PoweredByStrava from "./PoweredByStrava";
 import PredictionCard from "./PredictionCard";
 import RaccoonLogo from "./RaccoonLogo";
+import WeeklyChart from "./WeeklyChart";
 
 /** The progress page: runs and strength dials, cumulative distance and best runs. */
 export default function ProgressDashboard() {
   const [data, setData] = useState<ProgressResponse | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [loading, setLoading] = useState(true);
+  const [view, setView] = useState<ChartView>("cumulative");
   const festive = useFestive();
 
   const load = useCallback(async () => {
@@ -101,6 +113,7 @@ export default function ProgressDashboard() {
     data.today,
   );
   const sections = planSections(data.weeks);
+  const dates = stats.distance.map((p) => p.date);
   const page = (
     <main className="page">
       {header}
@@ -124,6 +137,8 @@ export default function ProgressDashboard() {
         )}
       </div>
 
+      <ViewSwitch view={view} onChange={setView} />
+
       <section className="card panel">
         <h2>Distance</h2>
         <DistanceSummary
@@ -131,14 +146,28 @@ export default function ProgressDashboard() {
           expected={stats.expectedToDateKm}
           total={stats.plannedTotalKm}
         />
-        <DistanceChart points={stats.distance} today={data.today} sections={sections} />
+        {view === "cumulative" ? (
+          <DistanceChart
+            points={stats.distance}
+            today={data.today}
+            sections={sections}
+          />
+        ) : (
+          <WeeklyDistanceChart
+            weeks={stats.weeklyDistance}
+            dates={dates}
+            today={data.today}
+            sections={sections}
+          />
+        )}
       </section>
 
       <CompletionCard
         weeks={stats.weekly}
-        dates={stats.distance.map((p) => p.date)}
+        dates={dates}
         today={data.today}
         sections={sections}
+        view={view}
       />
 
       <PredictionCard
@@ -268,6 +297,43 @@ function SessionDial({ counts, noun }: { counts: SessionCounts; noun: string }) 
     </div>
   );
   return dial;
+}
+
+// Cumulative or per week ----------------------------------------------------
+
+const VIEWS: { value: ChartView; label: string }[] = [
+  { value: "cumulative", label: "Cumulative" },
+  { value: "weekly", label: "Per week" },
+];
+
+/** Switches the distance and sessions charts between running totals and each week. */
+function ViewSwitch({
+  view,
+  onChange,
+}: {
+  view: ChartView;
+  onChange: (view: ChartView) => void;
+}) {
+  const control = (
+    <div className="view-switch">
+      <span id="view-switch-label">Distance and sessions</span>
+      <div className="segmented" role="radiogroup" aria-labelledby="view-switch-label">
+        {VIEWS.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={view === option.value}
+            className={view === option.value ? "selected" : ""}
+            onClick={() => onChange(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+  return control;
 }
 
 // Distance ----------------------------------------------------------------
@@ -482,6 +548,63 @@ function DistanceChart({
       </div>
       <DistanceTable points={points} />
     </div>
+  );
+  return chart;
+}
+
+/** "12.5 km" for the per-week chart's tooltip and table. */
+function formatWeekKm(km: number): string {
+  const text = `${km.toFixed(1)} km`;
+  return text;
+}
+
+/** Km run each week against km planned that week. */
+function WeeklyDistanceChart({
+  weeks,
+  dates,
+  today,
+  sections,
+}: {
+  weeks: WeekDistance[];
+  dates: string[];
+  today: string;
+  sections: PlanSection[];
+}) {
+  const maxKm = Math.max(...weeks.map((w) => Math.max(w.plannedKm, w.actualKm ?? 0)));
+  // This week's km is only what's been run so far.
+  const current = weeks.findIndex(
+    (w) => w.weekCommencing <= today && today <= w.weekEnding,
+  );
+  const chart = (
+    <WeeklyChart
+      weekStarts={weeks.map((w) => w.weekCommencing)}
+      dates={dates}
+      today={today}
+      sections={sections}
+      series={[
+        {
+          key: "run",
+          name: "Run",
+          colour: "var(--accent)",
+          values: weeks.map((w) => w.actualKm),
+          missing: "Not run yet",
+          soFar: current >= 0 ? current : undefined,
+        },
+        {
+          key: "planned",
+          name: "Planned",
+          colour: "var(--expected)",
+          values: weeks.map((w) => w.plannedKm),
+          endDot: false,
+        },
+      ]}
+      axis={niceAxis(maxKm)}
+      tick={(km) => `${km}`}
+      format={formatWeekKm}
+      label="Distance run each week compared with the plan."
+      tableHeading="Distance each week"
+      note={current >= 0 ? "Dashed: this week so far." : undefined}
+    />
   );
   return chart;
 }
