@@ -8,8 +8,10 @@ import {
   halfMarathons,
   longestRun,
   percentDone,
+  runningTotals,
   seasonStats,
   weeklyCompletion,
+  weeklyDistance,
 } from "../lib/stats";
 import type { Activity, Plan, PlanSession } from "../lib/types";
 
@@ -161,6 +163,64 @@ describe("weeklyCompletion", () => {
     const stats = seasonStats(ticked, TODAY);
     const due = stats.weekly.reduce((acc, w) => acc + w.total.due, 0);
     expect(due).toBe(stats.runs.due + stats.strength.due);
+  });
+});
+
+describe("runningTotals", () => {
+  const withStrength: Plan = structuredClone(plan);
+  withStrength.weeks[1].sessions.push(s("w2-strength", "2026-11-27", "strength"));
+  const ticked = matchPlan(
+    withStrength,
+    activities,
+    [{ sessionId: "w1-strength", status: "done", activityIds: null }],
+    TODAY,
+  );
+  const totals = runningTotals(weeklyCompletion(ticked, TODAY));
+
+  it("keeps the first week as it is", () => {
+    expect(totals[0].total).toEqual({ total: 4, due: 4, done: 3, partial: 1 });
+  });
+
+  it("adds each week to the weeks before it", () => {
+    expect(totals[1].runs).toEqual({ total: 6, due: 4, done: 3, partial: 1 });
+    expect(totals[1].strength).toEqual({ total: 2, due: 1, done: 1, partial: 0 });
+    expect(totals[1].total).toEqual({ total: 8, due: 5, done: 4, partial: 1 });
+    expect(totals[1].weekCommencing).toBe("2026-11-23");
+  });
+
+  it("ends on the season's figures", () => {
+    const stats = seasonStats(ticked, TODAY);
+    expect(totals[1].runs).toEqual(stats.runs);
+    expect(totals[1].strength).toEqual(stats.strength);
+  });
+});
+
+describe("weeklyDistance", () => {
+  it("gives each week's planned and actual km", () => {
+    expect(weeklyDistance(weeks, TODAY)).toEqual([
+      {
+        weekCommencing: "2026-11-16",
+        weekEnding: "2026-11-22",
+        plannedKm: 27,
+        actualKm: 24.6,
+      },
+      {
+        weekCommencing: "2026-11-23",
+        weekEnding: "2026-11-29",
+        plannedKm: 29,
+        actualKm: 7.1,
+      },
+    ]);
+  });
+
+  it("has no actual km before a week starts", () => {
+    expect(weeklyDistance(weeks, "2026-11-20")[1].actualKm).toBeNull();
+  });
+
+  it("adds up to the cumulative distance", () => {
+    const points = cumulativeDistance(weeks, TODAY);
+    const planned = weeklyDistance(weeks, TODAY).reduce((a, w) => a + w.plannedKm, 0);
+    expect(planned).toBe(points[points.length - 1].expectedKm);
   });
 });
 

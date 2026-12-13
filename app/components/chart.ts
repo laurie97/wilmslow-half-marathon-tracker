@@ -9,6 +9,9 @@ export const CHART = {
   top: 24,
   bottom: 24,
 };
+// The progress page's distance and sessions charts: running totals, or each week on its own.
+export type ChartView = "cumulative" | "weekly";
+
 export const PLOT_W = CHART.width - CHART.left - CHART.right;
 export const PLOT_H = CHART.height - CHART.top - CHART.bottom;
 

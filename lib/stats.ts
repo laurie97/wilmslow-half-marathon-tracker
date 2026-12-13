@@ -38,6 +38,13 @@ export interface WeekCompletion {
   strength: SessionCounts;
 }
 
+export interface WeekDistance {
+  weekCommencing: string;
+  weekEnding: string;
+  plannedKm: number; // the week's run sessions' planned distance
+  actualKm: number | null; // every run dated in the week; null before the week starts
+}
+
 export const HALF_MARATHON_KM = 21.0975;
 
 export interface SeasonStats {
@@ -45,6 +52,7 @@ export interface SeasonStats {
   strength: SessionCounts;
   distance: DistancePoint[];
   weekly: WeekCompletion[];
+  weeklyDistance: WeekDistance[];
   expectedToDateKm: number;
   actualToDateKm: number;
   plannedTotalKm: number;
@@ -123,6 +131,57 @@ export function weeklyCompletion(weeks: WeekResult[], today: string): WeekComple
       total: countSessions([week], today, isCounted),
       runs: countSessions([week], today, isRunSession),
       strength: countSessions([week], today, isStrengthSession),
+    };
+    return entry;
+  });
+  return result;
+}
+
+/** Adds up session counts. */
+function addCounts(a: SessionCounts, b: SessionCounts): SessionCounts {
+  const sum: SessionCounts = {
+    total: a.total + b.total,
+    due: a.due + b.due,
+    done: a.done + b.done,
+    partial: a.partial + b.partial,
+  };
+  return sum;
+}
+
+/** Each week's counts added to all the weeks before it, for the cumulative view. */
+export function runningTotals(weekly: WeekCompletion[]): WeekCompletion[] {
+  const result: WeekCompletion[] = [];
+  weekly.forEach((week, i) => {
+    const before = result[i - 1];
+    const entry: WeekCompletion = before
+      ? {
+          ...week,
+          total: addCounts(before.total, week.total),
+          runs: addCounts(before.runs, week.runs),
+          strength: addCounts(before.strength, week.strength),
+        }
+      : week;
+    result.push(entry);
+  });
+  return result;
+}
+
+/**
+ * Each week's planned and actual km, on the same basis as cumulativeDistance:
+ * planned from the run sessions' `est_distance_km`, actual from every run.
+ */
+export function weeklyDistance(weeks: WeekResult[], today: string): WeekDistance[] {
+  const result = weeks.map((week) => {
+    const planned = week.sessions
+      .map((r) => r.session)
+      .filter(isRunSession)
+      .reduce((acc, session) => acc + (session.est_distance_km ?? 0), 0);
+    const actual = week.runs.reduce((acc, run) => acc + run.distanceKm, 0);
+    const entry: WeekDistance = {
+      weekCommencing: week.weekCommencing,
+      weekEnding: week.weekEnding,
+      plannedKm: round1(planned),
+      actualKm: week.weekCommencing <= today ? round1(actual) : null,
     };
     return entry;
   });
@@ -260,6 +319,7 @@ export function seasonStats(weeks: WeekResult[], today: string): SeasonStats {
     strength: countStrength(weeks, today),
     distance,
     weekly: weeklyCompletion(weeks, today),
+    weeklyDistance: weeklyDistance(weeks, today),
     expectedToDateKm: beforeToday[beforeToday.length - 1]?.expectedKm ?? 0,
     actualToDateKm: latest?.actualKm ?? 0,
     plannedTotalKm: distance[distance.length - 1]?.expectedKm ?? 0,
