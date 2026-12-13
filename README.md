@@ -29,7 +29,11 @@ matched to planned sessions automatically.
   cumulative distance run against the plan, and the fastest
   intervals, fastest tempo and longest run so far, plus a row of medals counting
   how many half marathons' worth you've run.
-- **Plan phases on the charts.** The distance, race prediction and compare charts are
+- **Sessions done by week.** On the progress page, between distance and race
+  prediction: a line each for all sessions, runs and strength, showing the share of
+  each week's sessions due by today that were done (in full or partly), with the
+  overall figure and how many weeks had everything done.
+- **Plan phases on the charts.** The distance, sessions by week, race prediction and compare charts are
   split into the plan's main phases (e.g. Base, Build and Race-specific) by dotted
   lines, with each phase's name above the chart and in the tooltip (`lib/phases.ts`).
   A phase of 3 weeks or more gets its own section; shorter ones (Christmas, a deload

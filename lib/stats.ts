@@ -29,12 +29,22 @@ export interface BestRun {
   repCount: number | null; // set when the pace is the reps' (from laps), not the whole run's
 }
 
+export interface WeekCompletion {
+  weekCommencing: string;
+  weekEnding: string;
+  started: boolean; // the week has begun (it starts on or before today)
+  total: SessionCounts; // runs and strength together
+  runs: SessionCounts;
+  strength: SessionCounts;
+}
+
 export const HALF_MARATHON_KM = 21.0975;
 
 export interface SeasonStats {
   runs: RunCounts;
   strength: SessionCounts;
   distance: DistancePoint[];
+  weekly: WeekCompletion[];
   expectedToDateKm: number;
   actualToDateKm: number;
   plannedTotalKm: number;
@@ -86,6 +96,37 @@ export function countRuns(weeks: WeekResult[], today: string): RunCounts {
 export function countStrength(weeks: WeekResult[], today: string): SessionCounts {
   const counts = countSessions(weeks, today, isStrengthSession);
   return counts;
+}
+
+/** Sessions done in full or partly as a percentage of those due; null if none are due. */
+export function percentDone(counts: SessionCounts): number | null {
+  if (counts.due === 0) {
+    const none = null;
+    return none;
+  }
+  const percent = ((counts.done + counts.partial) / counts.due) * 100;
+  return percent;
+}
+
+/**
+ * Each week's run and strength sessions: due (by today), done and partly done,
+ * for runs, strength and both together. One entry per week of the plan.
+ */
+export function weeklyCompletion(weeks: WeekResult[], today: string): WeekCompletion[] {
+  const isCounted = (s: PlanSession): boolean =>
+    isRunSession(s) || isStrengthSession(s);
+  const result = weeks.map((week) => {
+    const entry: WeekCompletion = {
+      weekCommencing: week.weekCommencing,
+      weekEnding: week.weekEnding,
+      started: week.weekCommencing <= today,
+      total: countSessions([week], today, isCounted),
+      runs: countSessions([week], today, isRunSession),
+      strength: countSessions([week], today, isStrengthSession),
+    };
+    return entry;
+  });
+  return result;
 }
 
 /**
@@ -218,6 +259,7 @@ export function seasonStats(weeks: WeekResult[], today: string): SeasonStats {
     runs: countRuns(weeks, today),
     strength: countStrength(weeks, today),
     distance,
+    weekly: weeklyCompletion(weeks, today),
     expectedToDateKm: beforeToday[beforeToday.length - 1]?.expectedKm ?? 0,
     actualToDateKm: latest?.actualKm ?? 0,
     plannedTotalKm: distance[distance.length - 1]?.expectedKm ?? 0,
